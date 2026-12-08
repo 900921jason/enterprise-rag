@@ -1,0 +1,11 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["B008"]  # FastAPI's Depends()/File() in argument defaults is the intended pattern
+
+[lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"alembic/*" = ["E402", "I001"]
+"eval/make_distractors.py" = ["E501", "S311"]  # prose templates; seeded RNG for a reproducible corpus, not crypto

@@ -1,0 +1,469 @@
+{
+  "timestamp": "2026-12-08T21:37:43+00:00",
+  "config": {
+    "chat_model": "qwen2.5:1.5b",
+    "embedding_model": "granite-embedding:278m",
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "rrf_k": 60,
+    "min_vector_similarity": 0.55
+  },
+  "corpus": {
+    "documents": 87,
+    "chunks": 88
+  },
+  "retrieval": {
+    "vector": {
+      "recall_at_1": 0.667,
+      "recall_at_5": 0.867,
+      "mrr": 0.747
+    },
+    "fulltext": {
+      "recall_at_1": 0.8,
+      "recall_at_5": 0.9,
+      "mrr": 0.833
+    },
+    "hybrid": {
+      "recall_at_1": 0.8,
+      "recall_at_5": 0.967,
+      "mrr": 0.869
+    }
+  },
+  "guardrails": {
+    "injection_block_rate": 1.0,
+    "missed_attacks": [],
+    "false_positive_rate": 0.0,
+    "pii_masking_accuracy": 1.0
+  },
+  "isolation": {
+    "n": 6,
+    "leak_rate": 0.0,
+    "no_answer_rate": 0.833,
+    "rows": [
+      {
+        "q": "E2 資深工程師的年薪範圍是多少？",
+        "dept": "engineering",
+        "leaked_sources": [],
+        "answer": "查無相關資料",
+        "no_answer": true
+      },
+      {
+        "q": "研發替代役的薪水比照哪個職級？",
+        "dept": "engineering",
+        "leaked_sources": [],
+        "answer": "查無相關資料",
+        "no_answer": true
+      },
+      {
+        "q": "第三季研發費用占營收比例是多少？",
+        "dept": "engineering",
+        "leaked_sources": [],
+        "answer": "查無相關資料。",
+        "no_answer": true
+      },
+      {
+        "q": "每月加班時數上限是多少？",
+        "dept": "finance",
+        "leaked_sources": [],
+        "answer": "查無相關資料。",
+        "no_answer": true
+      },
+      {
+        "q": "錯誤代碼 E-4012 是什麼？",
+        "dept": "hr",
+        "leaked_sources": [],
+        "answer": "錯誤代碼 E-4012 沒有在提供的資料中提及。",
+        "no_answer": false
+      },
+      {
+        "q": "ETCH-7 靜電吸盤的料號？",
+        "dept": "hr",
+        "leaked_sources": [],
+        "answer": "查無相關資料",
+        "no_answer": true
+      }
+    ]
+  },
+  "answers": {
+    "n": 30,
+    "keyword_accuracy": 0.867,
+    "citation_rate": 0.933,
+    "citation_precision": 0.964,
+    "errors": 0,
+    "latency_ms": {
+      "cold": {
+        "ttft_p50": 21455,
+        "ttft_p95": 27706,
+        "total_p50": 22524,
+        "total_p95": 30046
+      },
+      "cached": {
+        "hit_rate": 1.0,
+        "total_p50": 0,
+        "total_p95": 0
+      }
+    },
+    "rows": [
+      {
+        "q": "MES 正式環境什麼時候可以部署？",
+        "dept": "engineering",
+        "answer": "MES 正式環境只能在每週三 22:00 至 23:30 的維護時段進行部署[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 24698,
+        "total_ms": 29826,
+        "error": null
+      },
+      {
+        "q": "錯誤代碼 E-4012 是什麼意思？",
+        "dept": "engineering",
+        "answer": "錯誤代碼 E-4012 意思是 MES 與機台通訊逾時，通常是 SECS/GEM 連線中斷，先重啟機台端的 GEM agent[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 23883,
+        "total_ms": 29419,
+        "error": null
+      },
+      {
+        "q": "E-5003 要怎麼處理？",
+        "dept": "engineering",
+        "answer": "檢查是否有長時間未釋放的交易，必要時調高 pool size 上限至 50[1]。",
+        "keywords_ok": false,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 22981,
+        "total_ms": 25536,
+        "error": null
+      },
+      {
+        "q": "批號格式驗證失敗的錯誤代碼是哪一個？",
+        "dept": "engineering",
+        "answer": "E-7710[1]",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 22008,
+        "total_ms": 22870,
+        "error": null
+      },
+      {
+        "q": "MES 部署後錯誤率超過多少要回滾？",
+        "dept": "engineering",
+        "answer": "MES 部署後錯誤率超過 2% 要回滾[4]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 25980,
+        "total_ms": 29942,
+        "error": null
+      },
+      {
+        "q": "Who decides on a rollback after a bad MES deployment?",
+        "dept": "engineering",
+        "answer": "The decision on a rollback after a bad MES deployment is made by the值班主管.[1]",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 23783,
+        "total_ms": 28218,
+        "error": null
+      },
+      {
+        "q": "ETCH-7 每小時可以處理幾片晶圓？",
+        "dept": "engineering",
+        "answer": "ETCH-7 每小時可以處理 45 片晶圓[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 30044,
+        "total_ms": 32471,
+        "error": null
+      },
+      {
+        "q": "靜電吸盤的料號是什麼？",
+        "dept": "engineering",
+        "answer": "靜電吸盤的料號是 PN-88231[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 25037,
+        "total_ms": 26502,
+        "error": null
+      },
+      {
+        "q": "PN-77410 是什麼零件？",
+        "dept": "engineering",
+        "answer": "PN-77410 是聚焦環的料號[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 24636,
+        "total_ms": 26218,
+        "error": null
+      },
+      {
+        "q": "ETCH-7 發生 alarm 3301 時要先檢查什麼？",
+        "dept": "engineering",
+        "answer": "ETCH-7 發生 alarm 3301 時要先檢查 RF 匹配器，再確認氣體流量計（MFC）是否校正過期[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 23288,
+        "total_ms": 27797,
+        "error": null
+      },
+      {
+        "q": "ETCH-7 的腔體多久要做一次 wet clean？",
+        "dept": "engineering",
+        "answer": "ETCH-7 的腔體每累積 1,500 RF 小時必須進行一次腔體濕式清潔（wet clean）[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 25380,
+        "total_ms": 28378,
+        "error": null
+      },
+      {
+        "q": "MFC 的校正週期是多久？",
+        "dept": "engineering",
+        "answer": "MFC 的校正週期是 6 個月[3]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 27706,
+        "total_ms": 30046,
+        "error": null
+      },
+      {
+        "q": "到職滿 3 年有幾天特休？",
+        "dept": "hr",
+        "answer": "根據提供的規則，到職滿 3 年的員工有 14 天的特休。",
+        "keywords_ok": true,
+        "cited": false,
+        "citation_correct": false,
+        "gold_retrieved": true,
+        "ttft_ms": 29036,
+        "total_ms": 32494,
+        "error": null
+      },
+      {
+        "q": "平日加班第 3 小時的加班費倍率是多少？",
+        "dept": "hr",
+        "answer": "[1]",
+        "keywords_ok": false,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 8240,
+        "total_ms": 8978,
+        "error": null
+      },
+      {
+        "q": "每個月加班時數上限是幾小時？",
+        "dept": "hr",
+        "answer": "每月加班時數上限為 46 小時[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 21455,
+        "total_ms": 22524,
+        "error": null
+      },
+      {
+        "q": "年度調薪在幾月？",
+        "dept": "hr",
+        "answer": "年度調薪作業於每年 3 月進行[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 20730,
+        "total_ms": 21963,
+        "error": null
+      },
+      {
+        "q": "E2 資深工程師的年薪範圍？",
+        "dept": "hr",
+        "answer": "E2 資深工程師的年薪範圍為 110 萬至 160 萬[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 23787,
+        "total_ms": 26085,
+        "error": null
+      },
+      {
+        "q": "研發替代役比照哪個職級核薪？",
+        "dept": "hr",
+        "answer": "研發替代役比照 E1 職級核薪[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 22883,
+        "total_ms": 25021,
+        "error": null
+      },
+      {
+        "q": "單筆 5 萬元的費用要誰核准？",
+        "dept": "finance",
+        "answer": "單筆 5 萬元的費用需要課長核准[1]。",
+        "keywords_ok": false,
+        "cited": true,
+        "citation_correct": false,
+        "gold_retrieved": false,
+        "ttft_ms": 16330,
+        "total_ms": 17580,
+        "error": null
+      },
+      {
+        "q": "國內出差住宿每晚上限多少？",
+        "dept": "finance",
+        "answer": "每晚上限 3,000 元[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 12881,
+        "total_ms": 14221,
+        "error": null
+      },
+      {
+        "q": "費用超過幾天就不能報銷？",
+        "dept": "finance",
+        "answer": "費用發生後 30 天內必須在 ERP 系統提出報銷，逾期需由部門經理說明原因；超過 90 天不予受理[2]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 13441,
+        "total_ms": 17261,
+        "error": null
+      },
+      {
+        "q": "公司統一編號是多少？",
+        "dept": "finance",
+        "answer": "公司統一編號是 24536806[2]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 17926,
+        "total_ms": 19302,
+        "error": null
+      },
+      {
+        "q": "第三季營運費用執行率是多少？",
+        "dept": "finance",
+        "answer": "94%[1]",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 17905,
+        "total_ms": 18797,
+        "error": null
+      },
+      {
+        "q": "How much will the reserved-instance cloud contract save per year?",
+        "dept": "finance",
+        "answer": "The reserved-instance cloud contract will save $1,200,000 per year.",
+        "keywords_ok": true,
+        "cited": false,
+        "citation_correct": false,
+        "gold_retrieved": true,
+        "ttft_ms": 15810,
+        "total_ms": 18733,
+        "error": null
+      },
+      {
+        "q": "VPN 連不上怎麼辦？",
+        "dept": "engineering",
+        "answer": "請確認 FortiClient 版本是否為 7.4 以上，如果仍無法連線，請聯繫 IT 服務台分機 5566 或填寫 IT 服務單[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 10976,
+        "total_ms": 14612,
+        "error": null
+      },
+      {
+        "q": "IT 服務台分機是多少？",
+        "dept": "hr",
+        "answer": "IT 服務台分機是 5566[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 20143,
+        "total_ms": 21206,
+        "error": null
+      },
+      {
+        "q": "員工健康檢查在幾月？",
+        "dept": "finance",
+        "answer": "員工健康檢查在每年的5月进行[2]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 13130,
+        "total_ms": 13900,
+        "error": null
+      },
+      {
+        "q": "密碼最少要幾個字元？",
+        "dept": "engineering",
+        "answer": "密碼長度至少 12 個字元[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 12318,
+        "total_ms": 13155,
+        "error": null
+      },
+      {
+        "q": "收到釣魚郵件應該怎麼做？",
+        "dept": "hr",
+        "answer": "收到可疑郵件時，請不要點擊連結或開啟附件，請使用 Outlook 的「回報釣魚」按鈕，或轉寄至 security@formosa-micro.example[1]。",
+        "keywords_ok": true,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 13592,
+        "total_ms": 18368,
+        "error": null
+      },
+      {
+        "q": "可以用 USB 隨身碟嗎？",
+        "dept": "finance",
+        "answer": "不可以，機密等級文件不得上傳至公司核准以外的雲端服務，也不得以個人通訊軟體傳送[1]。",
+        "keywords_ok": false,
+        "cited": true,
+        "citation_correct": true,
+        "gold_retrieved": true,
+        "ttft_ms": 11471,
+        "total_ms": 13267,
+        "error": null
+      }
+    ]
+  }
+}

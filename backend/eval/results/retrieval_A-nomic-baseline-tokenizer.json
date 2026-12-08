@@ -1,0 +1,10 @@
+{
+  "note": "Configuration A: nomic-embed-text, tokenizer without identifier tokens / question-word filtering / identifier bonus. 87 documents, 88 chunks.",
+  "config": {"embedding_model": "nomic-embed-text", "chunk_size": 500, "chunk_overlap": 50, "rrf_k": 60, "min_vector_similarity": 0.55},
+  "corpus": {"documents": 87, "chunks": 88},
+  "retrieval": {
+    "vector":   {"recall_at_1": 0.6,   "recall_at_5": 0.8,   "mrr": 0.665},
+    "fulltext": {"recall_at_1": 0.667, "recall_at_5": 0.767, "mrr": 0.697},
+    "hybrid":   {"recall_at_1": 0.533, "recall_at_5": 0.9,   "mrr": 0.668}
+  }
+}
