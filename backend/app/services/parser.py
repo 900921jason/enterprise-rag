@@ -29,14 +29,15 @@ def parse(path: Path, filename: str) -> list[Page]:
             raise ParseError(f"cannot read PDF: {e}") from e
         if reader.is_encrypted:
             raise ParseError("encrypted PDFs are not supported")
-        pages = [Page(i + 1, (p.extract_text() or "").strip()) for i, p in enumerate(reader.pages)]
+        texts = [p.extract_text() or "" for p in reader.pages]
     else:
         raw = path.read_bytes()
         try:
-            text = raw.decode("utf-8")
+            texts = [raw.decode("utf-8")]
         except UnicodeDecodeError as e:
             raise ParseError("text files must be UTF-8") from e
-        pages = [Page(1, text.strip())]
+    # PostgreSQL cannot store NUL characters, which some PDFs contain.
+    pages = [Page(i, t.replace("\x00", "").strip()) for i, t in enumerate(texts, 1)]
     pages = [p for p in pages if p.text]
     if not pages:
         raise ParseError("no extractable text (scanned PDFs need OCR, which is not supported)")

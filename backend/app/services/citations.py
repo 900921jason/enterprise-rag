@@ -15,6 +15,7 @@ from app.services.text import tokens
 
 _SENTENCE = re.compile(r"[^。！？!?\n]+(?:[。！？!?]+|\n|$)")
 _CITED = re.compile(r"\[\d+\]")
+_MARKER = re.compile(r"\s*\[(\d{1,2})\]")  # longer numbers are text, e.g. "ISO [27001]"
 MIN_OVERLAP = 0.5  # share of the sentence's tokens that must appear in the passage
 
 
@@ -27,21 +28,22 @@ def attribute(answer: str, passages: list[str]) -> tuple[str, list[int]]:
     if not passages or not answer.strip():
         return answer, []
     passage_tokens = [set(tokens(p)) for p in passages]
-    out: list[str] = []
+    # The model sometimes cites passages that were never given to it.
+    answer = _MARKER.sub(lambda m: m[0] if 1 <= int(m[1]) <= len(passages) else "", answer)
     cited: set[int] = {int(m[1:-1]) for m in _CITED.findall(answer) if 1 <= int(m[1:-1]) <= len(passages)}
-    for m in _SENTENCE.finditer(answer):
+
+    def cite(m: re.Match) -> str:
         sentence = m.group(0)
         body = sentence.rstrip("。！？!?\n")
         tail = sentence[len(body) :]
         if _CITED.search(body) or not body.strip():
-            out.append(sentence)
-            continue
-        st = set(tokens(_CITED.sub("", body)))
+            return sentence
+        st = set(tokens(body))
         scores = [_overlap(st, pt) for pt in passage_tokens]
         best = max(range(len(scores)), key=scores.__getitem__)
-        if scores[best] >= MIN_OVERLAP:
-            cited.add(best + 1)
-            out.append(f"{body}[{best + 1}]{tail}")
-        else:
-            out.append(sentence)
-    return "".join(out), sorted(cited)
+        if scores[best] < MIN_OVERLAP:
+            return sentence
+        cited.add(best + 1)
+        return f"{body}[{best + 1}]{tail}"
+
+    return _SENTENCE.sub(cite, answer), sorted(cited)

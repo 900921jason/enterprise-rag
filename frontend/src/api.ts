@@ -21,17 +21,23 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 
+let onExpired = () => {};
+/** Called when the server no longer accepts the token, so that the app can show the login form. */
+export const setExpiredHandler = (f: () => void) => { onExpired = f; };
+
+async function failure(r: Response): Promise<ApiError> {
+  const body = await r.json().catch(() => ({}));
+  if (r.status === 401) { setToken(null); onExpired(); }
+  return new ApiError(r.status, body?.error?.code ?? String(r.status), body?.error?.message ?? r.statusText);
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
   const r = await fetch(`/api/v1${path}`, { ...init, headers });
-  if (!r.ok) {
-    const body = await r.json().catch(() => ({}));
-    if (r.status === 401) setToken(null);
-    throw new ApiError(r.status, body?.error?.code ?? "ERROR", body?.error?.message ?? r.statusText);
-  }
+  if (!r.ok) throw await failure(r);
   return r.json() as Promise<T>;
 }
 
@@ -52,8 +58,8 @@ export async function streamChat(query: string, h: StreamHandlers, signal?: Abor
     signal,
   });
   if (!r.ok || !r.body) {
-    const body = await r.json().catch(() => ({}));
-    h.onError(body?.error?.code ?? String(r.status), body?.error?.message ?? r.statusText);
+    const e = await failure(r);
+    h.onError(e.code, e.message);
     return;
   }
   const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();

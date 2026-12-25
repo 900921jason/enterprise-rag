@@ -38,7 +38,8 @@ Rules:
 
 
 class ChatRequest(BaseModel):
-    query: str = Field(min_length=1, max_length=2000)
+    # PostgreSQL cannot store NUL, so such a question could not be logged.
+    query: str = Field(min_length=1, max_length=2000, pattern=r"^[^\x00]*$")
 
 
 def _sse(event: str, data: dict) -> str:
@@ -81,11 +82,12 @@ async def _log(**fields) -> None:
 async def run_chat(query: str, principal: Principal) -> AsyncIterator[str]:
     start = time.perf_counter()
     elapsed = lambda: int((time.perf_counter() - start) * 1000)  # noqa: E731
-    base_log = {"user_department": principal.department, "query": query}
 
     # 1. Prompt-injection check (on the raw text, before anything else).
     verdict = detect_injection(query)
     masked = mask_pii(query)
+    # Both columns hold the masked question: personal data is never stored.
+    base_log = {"user_department": principal.department, "query": masked.text, "masked_query": masked.text}
     if verdict.blocked:
         log.warning("guardrail_blocked", rule=verdict.rule, department=principal.department)
         yield _sse("sources", {"sources": []})
@@ -94,7 +96,6 @@ async def run_chat(query: str, principal: Principal) -> AsyncIterator[str]:
         yield _sse("done", {"ttft_ms": t, "total_latency_ms": t, "cache_hit": False, "guardrail": verdict.rule})
         await _log(
             **base_log,
-            masked_query=masked.text,
             response=REFUSAL,
             ttft_ms=t,
             total_latency_ms=t,
@@ -114,7 +115,6 @@ async def run_chat(query: str, principal: Principal) -> AsyncIterator[str]:
         yield _sse("done", {"ttft_ms": t, "total_latency_ms": t, "cache_hit": True, "guardrail": None})
         await _log(
             **base_log,
-            masked_query=masked.text,
             response=cached["answer"],
             retrieved_chunk_ids=[s["chunk_id"] for s in cached["sources"]],
             ttft_ms=t,
@@ -147,6 +147,8 @@ async def run_chat(query: str, principal: Principal) -> AsyncIterator[str]:
                     ttft = elapsed()
                 answer_parts.append(piece)
                 yield _sse("token", {"text": piece})
+            if not "".join(answer_parts).strip():
+                raise llm.LLMError("the model returned an empty answer")
         except llm.LLMError as e:
             yield _sse("error", {"code": "LLM_UNAVAILABLE", "message": str(e), "request_id": request_id_var.get()})
             return
@@ -161,7 +163,6 @@ async def run_chat(query: str, principal: Principal) -> AsyncIterator[str]:
     await cache.put(key, {"answer": answer, "sources": sources, "cited": cited})
     await _log(
         **base_log,
-        masked_query=masked.text,
         response=answer,
         retrieved_chunk_ids=[s["chunk_id"] for s in sources],
         ttft_ms=ttft,
@@ -169,10 +170,21 @@ async def run_chat(query: str, principal: Principal) -> AsyncIterator[str]:
     )
 
 
+async def _errors_as_events(events: AsyncIterator[str]) -> AsyncIterator[str]:
+    """Status 200 is already sent when something fails, so the failure must be an event."""
+    try:
+        async for event in events:
+            yield event
+    except Exception as e:
+        log.error("chat_failed", exc_info=e)
+        message = "An unexpected error occurred."
+        yield _sse("error", {"code": "INTERNAL_ERROR", "message": message, "request_id": request_id_var.get()})
+
+
 @router.post("/stream")
 async def chat_stream(body: ChatRequest, principal: Principal = Depends(get_principal)):
     return StreamingResponse(
-        run_chat(body.query, principal),
+        _errors_as_events(run_chat(body.query, principal)),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

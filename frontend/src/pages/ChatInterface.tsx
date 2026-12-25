@@ -50,7 +50,8 @@ export default function ChatInterface() {
         onError: (code, message) => update(i, (t) => ({ ...t, error: `${code}: ${message}` })),
       }, abort.current.signal);
     } catch (err) {
-      if ((err as Error).name !== "AbortError") update(i, (t) => ({ ...t, error: String(err) }));
+      const error = (err as Error).name === "AbortError" ? "已停止" : String(err);
+      update(i, (t) => ({ ...t, error }));
     } finally {
       setBusy(false);
     }

@@ -1,5 +1,6 @@
 """Pure-function tests: chunking, tokenisation, RRF, guardrails."""
 
+import time
 import uuid
 
 import pytest
@@ -116,6 +117,28 @@ def test_pii_masking():
     assert m.found == {"MASKED_ID": 1, "MASKED_PHONE": 1, "MASKED_EMAIL": 1, "MASKED_CARD": 1}
 
 
+@pytest.mark.parametrize(
+    ("text", "masked"),
+    [
+        ("卡號 4111 1111 1111 1111 12/26", "卡號 [MASKED_CARD] 12/26"),
+        ("卡號 4111111111111111 123", "卡號 [MASKED_CARD] 123"),
+        ("訂單 88 4111111111111111", "訂單 88 [MASKED_CARD]"),
+        ("分機 1234 4111 1111 1111 1111", "分機 1234 [MASKED_CARD]"),
+        ("4111 1111 1111 1111 5500 0000 0000 0004", "[MASKED_CARD] [MASKED_CARD]"),
+        ("居留證 A800000014", "居留證 [MASKED_ID]"),
+        ("手機 886912345678", "手機 [MASKED_PHONE]"),
+    ],
+)
+def test_pii_masking_in_less_tidy_text(text, masked):
+    assert mask_pii(text).text == masked
+
+
+def test_pii_masking_time_is_bounded():
+    start = time.perf_counter()
+    mask_pii("1 " * 1000)
+    assert time.perf_counter() - start < 1
+
+
 def test_pii_no_false_positives():
     for s in ["統一編號 24536806", "批號 FA20261209", "錯誤 E-4012", "訂單 1234 5678 9012 3456"]:  # last fails Luhn
         assert mask_pii(s).found == {}, s
@@ -140,3 +163,14 @@ def test_attribute_keeps_model_citations_and_skips_unsupported_text():
     text, cited = attribute("產能是 45 片[2]。天氣很好。", PASSAGES)
     assert text == "產能是 45 片[2]。天氣很好。"
     assert cited == [2]
+
+
+def test_attribute_drops_citations_of_passages_that_do_not_exist():
+    text, cited = attribute("ETCH-7 每小時產能是 45 片晶圓 [9]。天氣很好[0]。", PASSAGES)
+    assert text == "ETCH-7 每小時產能是 45 片晶圓[2]。天氣很好。"
+    assert cited == [2]
+
+
+def test_attribute_keeps_line_breaks():
+    answer = "先停機。\n\n- 檢查甲\n- 檢查乙\n\n再開機。"
+    assert attribute(answer, PASSAGES) == (answer, [])

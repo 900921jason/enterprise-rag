@@ -88,9 +88,28 @@ def _luhn(number: str) -> bool:
 
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
-_TW_ID = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][12]\d{8}(?![A-Za-z0-9])")
-_PHONE = re.compile(r"(?<!\d)(?:\+886[-\s]?9|09)\d{2}[-\s]?\d{3}[-\s]?\d{3}(?!\d)")
-_CARD = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")
+# 1/2: citizens, 8/9: residents.  Resident numbers issued before 2021 (two letters) are left
+# out: they look exactly like batch numbers such as FA20261209.
+_TW_ID = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][1289]\d{8}(?![A-Za-z0-9])")
+_PHONE = re.compile(r"(?<!\d)(?:\+?886[-\s]?9|09)\d{2}[-\s]?\d{3}[-\s]?\d{3}(?!\d)")
+_CARD = [re.compile(rf"\d(?:[ -]?\d){{{n - 1}}}(?!\d)") for n in range(19, 12, -1)]  # 19 to 13 digits
+
+
+def _mask_cards(text: str) -> tuple[str, int]:
+    """Other digits may stand next to a card number ("4111 1111 1111 1111 12/26", "88 4111111111111111"),
+    so every length is tried from the start of every group of digits."""
+    out, pos, count = "", 0, 0
+    for group in re.finditer(r"(?<!\d)\d", text):
+        if group.start() < pos:
+            continue  # inside a card that is already masked
+        for rx in _CARD:
+            m = rx.match(text, group.start())
+            if m and _luhn(re.sub(r"\D", "", m.group(0))):
+                out += text[pos : m.start()] + "[MASKED_CARD]"
+                pos = m.end()
+                count += 1
+                break
+    return out + text[pos:], count
 
 
 @dataclass(frozen=True)
@@ -102,19 +121,17 @@ class MaskResult:
 def mask_pii(text: str) -> MaskResult:
     found: dict[str, int] = {}
 
-    def sub(rx: re.Pattern, label: str, s: str, check=None) -> str:
-        def repl(m: re.Match) -> str:
-            raw = m.group(0)
-            if check and not check(raw):
-                return raw
-            found[label] = found.get(label, 0) + 1
-            return f"[{label}]"
-
-        return rx.sub(repl, s)
+    def sub(rx: re.Pattern, label: str, s: str) -> str:
+        s, count = rx.subn(f"[{label}]", s)
+        if count:
+            found[label] = count
+        return s
 
     text = _normalise(text)
     text = sub(_EMAIL, "MASKED_EMAIL", text)
-    text = sub(_CARD, "MASKED_CARD", text, lambda r: _luhn(re.sub(r"\D", "", r)))
+    text, cards = _mask_cards(text)
+    if cards:
+        found["MASKED_CARD"] = cards
     text = sub(_PHONE, "MASKED_PHONE", text)
     # IDs failing the checksum are still masked: a typo'd ID is still personal data.
     text = sub(_TW_ID, "MASKED_ID", text)

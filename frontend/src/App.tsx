@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, DEPARTMENTS, getToken, setToken, type Department, type Principal } from "./api";
+import { api, DEPARTMENTS, getToken, setExpiredHandler, setToken, type Department, type Principal } from "./api";
 import ChatInterface from "./pages/ChatInterface";
 import DocManager from "./pages/DocManager";
 import EvalMetrics from "./pages/EvalMetrics";
@@ -50,6 +50,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    setExpiredHandler(() => setMe(null));
     if (!getToken()) return setReady(true);
     api<Principal>("/auth/me").then(setMe).catch(() => setMe(null)).finally(() => setReady(true));
   }, []);

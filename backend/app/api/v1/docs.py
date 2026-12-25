@@ -44,7 +44,9 @@ _SAFE = re.compile(r"[^\w.\- 一-鿿]")
 
 
 def _safe_title(name: str) -> str:
-    base = _SAFE.sub("_", Path(name.replace("\\", "/")).name).strip()[:200]
+    base = _SAFE.sub("_", Path(name.replace("\\", "/")).name).strip()
+    ext = Path(base).suffix
+    base = base.removesuffix(ext)[: 200 - len(ext)] + ext  # shorten the name, not the extension
     if not base or base in {".", ".."}:
         raise AppError(422, "DOC_INVALID_NAME", "File name is invalid.")
     return base
