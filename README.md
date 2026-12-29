@@ -37,6 +37,9 @@ All numbers come from `eval/run_eval.py` against the running stack (`eval/result
 also shown on the UI's 評估指標 page). Local CPU setup: `qwen2.5:1.5b` chat model,
 `granite-embedding:278m` embeddings, Ollama inside Docker on an M1 (no GPU access).
 Corpus: 8 gold documents + 79 generated hard negatives (87 documents, 88 chunks).
+All of these documents, and the company in them, are fictional: the gold documents (`backend/eval/corpus/`)
+were written for this demo, and the hard negatives (`backend/eval/distractors/`) are generated from templates
+by `backend/eval/make_distractors.py`. Labels such as 機密 (confidential) exist only to test department isolation.
 
 | Area | Metric | Result |
 |---|---|---:|
